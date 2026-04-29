@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LinguoFlow | Inglés con Naturalidad</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        :root {
+            --bg-main: #0B1120;
+            --bg-card: #151E2E;
+            --border-card: #2A3B52;
+            --accent-purple: #8B5CF6;
+            --accent-blue: #3B82F6;
+            --text-main: #F8FAFC;
+            --text-muted: #94A3B8;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(-45deg, #0B1120, #161224, #0f172a, #0B1120);
+            background-size: 400% 400%;
+            animation: gradientAnim 15s ease infinite;
+            color: var(--text-main);
+            margin: 0;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+            position: relative;
+            min-height: 100vh;
+        }
+
+        @keyframes gradientAnim {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        body::before, body::after {
+            content: '';
+            position: fixed;
+            width: 400px;
+            height: 400px;
+            border-radius: 50%;
+            filter: blur(120px);
+            z-index: -2;
+            animation: floatAnim 20s infinite alternate ease-in-out;
+            pointer-events: none;
+        }
+        body::before { background: rgba(59, 130, 246, 0.15); top: -100px; left: -100px; }
+        body::after { background: rgba(139, 92, 246, 0.15); bottom: -100px; right: -100px; animation-delay: -10s; }
+        
+        @keyframes floatAnim {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(80px, 80px) scale(1.1); }
+        }
+
+        /* Fondo dinámico súper sutil y elegante */
+        .ambient-background {
+            display: none;
+        }
+
+        /* Animación para el título */
+        @keyframes subtleFloat {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+            100% { transform: translateY(0px); }
+        }
+
+        .moving-title {
+            animation: subtleFloat 6s ease-in-out infinite;
+            display: inline-block;
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Tarjetas estilo Glassmorphism */
+        .feature-card {
+            background: linear-gradient(145deg, var(--bg-card), #0f1623);
+            border: 1px solid var(--border-card);
+            border-radius: 24px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.3), transparent);
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(59, 130, 246, 0.5);
+            box-shadow: 0 20px 40px -10px rgba(0,0,0,0.5), inset 0 0 0 1px rgba(255,255,255,0.05);
+            background: linear-gradient(145deg, #1e293b, #0f1623);
+        }
+
+        .feature-card:hover::before {
+            opacity: 1;
+        }
+
+        .nav-link {
+            position: relative;
+            color: #94A3B8;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+        .nav-link:hover { color: white; }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -4px;
+            left: 0;
+            background: linear-gradient(90deg, #44BCFF, #FF44EC);
+            transition: width 0.3s ease;
+            border-radius: 2px;
+        }
+        .nav-link:hover::after { width: 100%; }
+
+        .modal-overlay {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            background: rgba(2, 6, 23, 0.85);
+        }
+        .modal-overlay.active { display: flex; opacity: 1; }
+
+        .input-field {
+            background: var(--bg-main);
+            border: 1px solid var(--border-card);
+            color: white;
+            transition: all 0.3s ease;
+        }
+        .input-field:focus {
+            background: rgba(59, 130, 246, 0.05);
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+            outline: none;
+        }
+
+        .strength-meter {
+            height: 4px;
+            background-color: rgba(255,255,255,0.05);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+        .strength-meter-fill {
+            height: 100%;
+            width: 0%;
+            background-color: #ef4444;
+            transition: width 0.4s ease, background-color 0.4s ease;
+        }
+
+        /* Botón animado espectacular */
+        .glow-btn-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+        .glow-btn-wrapper::before {
+            content: "";
+            position: absolute;
+            inset: -2px;
+            border-radius: 9999px;
+            background: linear-gradient(90deg, #44BCFF, #FF44EC, #FF675E, #44BCFF);
+            background-size: 300% 300%;
+            animation: animateGlow 4s linear infinite;
+            opacity: 0.7;
+            filter: blur(12px);
+            transition: opacity 0.3s ease;
+        }
+        .glow-btn-wrapper:hover::before {
+            opacity: 1;
+            filter: blur(16px);
+        }
+        @keyframes animateGlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+    </style>
+</head>
+<body id="inicio">
+    <div class="ambient-background"></div>
+
+    <!-- Navbar -->
+    <nav class="fixed w-full z-50 top-0 bg-[#151E2E]/80 backdrop-blur-md border-b border-[#2A3B52] transition-all">
+        <div class="flex justify-between items-center px-6 md:px-10 py-4 w-full max-w-7xl mx-auto">
+            <div class="flex items-center gap-3 group cursor-pointer">
+                <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl flex items-center justify-center font-bold text-xl text-white shadow-[0_0_15px_rgba(139,92,246,0.3)] group-hover:rotate-6 transition-transform duration-300">L</div>
+                <span class="text-xl font-bold tracking-tight text-white hidden sm:block">LinguoFlow</span>
+            </div>
+
+            <div class="hidden md:flex gap-10 text-sm">
+                <a href="#inicio" class="nav-link">Inicio</a>
+                <a href="#caracteristicas" class="nav-link">El Método</a>
+            </div>
+
+            <div>
+                <button onclick="toggleModal('login-modal')" class="flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#0B1120] border border-[#2A3B52] hover:border-blue-500/50 hover:bg-[#1e293b] text-white text-sm font-medium transition-all shadow-md">
+                    <i class="ph-bold ph-user text-lg text-blue-400"></i> Iniciar sesión
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-6 pt-40 pb-24">
+
+        <section class="text-center mb-40 relative">
+            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-purple-600/20 rounded-full blur-[120px] -z-10 pointer-events-none"></div>
+
+            <span class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-300 text-xs font-semibold uppercase tracking-widest mb-8">
+                <i class="ph-fill ph-stars text-purple-400"></i> Tu viaje hacia la fluidez
+            </span>
+            
+            <div class="mb-8">
+                <h1 class="text-5xl md:text-7xl lg:text-[5rem] font-black text-white tracking-tighter leading-[1.1] moving-title">
+                    Habla inglés con <br/>
+                    <span class="bg-gradient-to-r from-[#44BCFF] via-[#FF44EC] to-[#FF675E] text-transparent bg-clip-text">Naturalidad Absoluta</span>
+                </h1>
+            </div>
+            
+            <p class="text-gray-400 text-lg md:text-xl max-w-2xl mx-auto mb-14 leading-relaxed font-light">
+                Olvida la memorización aburrida. Nuestro sistema de <strong class="text-white font-medium">110 clases interactivas</strong> está diseñado para que tu cerebro absorba el idioma a tu propio ritmo.
+            </p>
+            
+            <div class="flex justify-center">
+                <!-- Botón Lindo y Moderno -->
+                <div class="glow-btn-wrapper">
+                    <button onclick="toggleModal('register-modal')" class="relative flex items-center gap-3 px-10 py-4 rounded-full bg-[#0B1120] text-white font-bold text-lg transition-transform hover:scale-[1.02] active:scale-95 border border-[#2A3B52] z-10">
+                        Comienza  ahora <i class="ph-bold ph-arrow-right text-xl text-[#FF44EC]"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section id="caracteristicas" class="scroll-mt-32 mb-32 reveal">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-5xl font-bold mb-5 text-white tracking-tight">Diseñado para resultados reales</h2>
+                <p class="text-gray-400 text-lg max-w-2xl mx-auto font-light">Una experiencia visualmente atractiva y pedagógicamente estructurada.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Tarjetas Glassmorphism -->
+                <div class="feature-card p-8 group">
+                    <div class="w-14 h-14 bg-blue-500/10 rounded-2xl flex items-center justify-center mb-6 border border-blue-500/20 group-hover:scale-110 transition-transform duration-500">
+                        <i class="ph-fill ph-map-trifold text-3xl text-blue-400"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3">Ruta de 110 Clases</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed font-light">
+                        Un camino lineal y claro. Desde lo más básico hasta dominar conversaciones complejas sin perderte en el proceso.
+                    </p>
+                </div>
+
+                <div class="feature-card p-8 group">
+                    <div class="w-14 h-14 bg-purple-500/10 rounded-2xl flex items-center justify-center mb-6 border border-purple-500/20 group-hover:scale-110 transition-transform duration-500">
+                        <i class="ph-fill ph-magic-wand text-3xl text-purple-400"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3">Corrección Inteligente</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed font-light">
+                        No solo te decimos que te equivocaste, te explicamos el <strong class="text-purple-300 font-medium">por qué</strong> para que interiorices la regla al instante.
+                    </p>
+                </div>
+
+                <div class="feature-card p-8 group">
+                    <div class="w-14 h-14 bg-pink-500/10 rounded-2xl flex items-center justify-center mb-6 border border-pink-500/20 group-hover:scale-110 transition-transform duration-500">
+                        <i class="ph-fill ph-arrows-clockwise text-3xl text-pink-400"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3">Repaso Dinámico</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed font-light">
+                        El sistema detecta tus puntos débiles y adapta ejercicios futuros para reforzar lo que más te cuesta.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section class="mb-16 reveal">
+            <!-- Sección de vidas estilizada -->
+            <div class="relative p-[1px] rounded-[2rem] bg-gradient-to-b from-rose-500/40 via-rose-500/5 to-transparent max-w-4xl mx-auto shadow-2xl shadow-rose-500/10">
+                <div class="bg-[#151E2E]/90 backdrop-blur-xl p-10 md:p-14 rounded-[2rem] text-center">
+                    <div class="w-20 h-20 bg-gradient-to-br from-rose-400 to-red-600 rounded-3xl flex items-center justify-center mx-auto mb-6 shadow-[0_0_40px_rgba(244,63,94,0.4)]">
+                        <i class="ph-fill ph-heart text-4xl text-white animate-pulse"></i>
+                    </div>
+                    <h3 class="text-3xl font-bold text-white mb-2">Aprende sin saturarte</h3>
+                    <p class="text-rose-400 text-xs font-semibold uppercase tracking-widest mb-6">Sistema de 5 Vidas</p>
+                    <p class="text-gray-400 text-base leading-relaxed max-w-2xl mx-auto font-light">
+                        Dispones de 5 vidas. Si cometes errores, las pierdes temporalmente. Este sistema está diseñado psicológicamente para invitarte a tomar pausas, permitiendo que tu cerebro consolide lo aprendido antes de continuar.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-[#2A3B52] bg-[#0B1120] py-10 text-center mt-20 relative z-10">
+        <div class="flex justify-center items-center gap-3 mb-4 opacity-70">
+            <div class="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center font-bold text-xs text-white">L</div>
+            <span class="font-bold tracking-tight text-white text-base">LinguoFlow</span>
+        </div>
+        <p class="text-[#475569] text-xs font-light tracking-wide">&copy; 2024 LinguoFlow. Diseñado para inspirar.</p>
+    </footer>
+
+    <!-- Modales (IDs intactos para el JS) -->
+    <div id="login-modal" class="fixed inset-0 z-[100] items-center justify-center p-4 modal-overlay">
+        <div class="bg-[#151E2E] border border-[#2A3B52] w-full max-w-md p-10 rounded-3xl relative shadow-2xl transform transition-all duration-500 scale-90 active-modal">
+            <button onclick="toggleModal('login-modal')" class="absolute top-6 right-6 text-gray-500 hover:text-white transition-colors bg-[#0B1120] p-2 rounded-full border border-[#2A3B52] hover:border-blue-500/50">
+                <i class="ph-bold ph-x text-xl"></i>
+            </button>
+
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-bold text-white mb-2 tracking-tight">Hola de nuevo</h2>
+                <p class="text-gray-400 text-sm font-light">Continúa tu camino hacia la fluidez</p>
+            </div>
+
+            <form onsubmit="handleLogin(event)" class="space-y-5">
+                <div class="group">
+                    <label class="block text-[11px] font-semibold text-gray-400 uppercase tracking-widest mb-2 ml-1">Correo Electrónico</label>
+                    <input type="email" id="login-email" placeholder="tuemail@gmail.com" required class="input-field w-full px-5 py-4 rounded-2xl text-sm">
+                </div>
+                <div class="group">
+                    <label class="block text-[11px] font-semibold text-gray-400 uppercase tracking-widest mb-2 ml-1">Contraseña</label>
+                    <input type="password" id="login-password" placeholder="********" required class="input-field w-full px-5 py-4 rounded-2xl text-sm">
+                </div>
+
+                <div class="flex justify-end text-xs px-1">
+                    <a href="#" class="text-purple-400 hover:text-purple-300 transition-colors font-medium">¿Olvidaste tu contraseña?</a>
+                </div>
+
+                <p id="login-feedback" class="hidden text-sm font-medium px-4 py-3 bg-red-500/10 border border-red-500/20 rounded-xl text-center mt-2"></p>
+
+                <button type="submit" class="w-full bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white font-bold py-4 rounded-2xl text-sm mt-4 transition-all shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 hover:-translate-y-0.5 flex justify-center items-center gap-2">
+                    Ingresar <i class="ph-bold ph-arrow-right text-lg"></i>
+                </button>
+            </form>
+
+            <div class="mt-8 pt-6 border-t border-[#2A3B52] text-center">
+                <p class="text-gray-400 text-sm font-light">
+                    ¿Aún no tienes cuenta?
+                    <button onclick="switchModal('login-modal', 'register-modal')" class="text-white font-semibold hover:text-blue-400 transition-colors ml-1">Regístrate</button>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div id="register-modal" class="fixed inset-0 z-[100] items-center justify-center p-4 modal-overlay">
+        <div class="bg-[#151E2E] border border-[#2A3B52] w-full max-w-md p-8 md:p-10 rounded-3xl relative shadow-2xl scale-95 transition-all duration-500 my-auto">
+            <button onclick="toggleModal('register-modal')" class="absolute top-6 right-6 text-gray-500 hover:text-white transition-colors bg-[#0B1120] p-2 rounded-full border border-[#2A3B52] hover:border-purple-500/50">
+                <i class="ph-bold ph-x text-xl"></i>
+            </button>
+
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-bold text-white mb-2 tracking-tight">Comienza gratis</h2>
+                <p class="text-gray-400 text-sm font-light">Crea tu cuenta y únete al reto</p>
+            </div>
+
+            <form onsubmit="handleRegister(event)" class="space-y-4">
+                <div>
+                    <label class="block text-[11px] font-semibold text-gray-400 uppercase tracking-widest mb-2 ml-1">Usuario</label>
+                    <input type="text" id="reg-username" placeholder="Ej. JuanPerez99" required class="input-field w-full px-5 py-3.5 rounded-2xl text-sm">
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-semibold text-gray-400 uppercase tracking-widest mb-2 ml-1">Correo Electrónico</label>
+                    <input type="email" id="reg-email" placeholder="tuemail@gmail.com" required class="input-field w-full px-5 py-3.5 rounded-2xl text-sm">
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-semibold text-gray-400 uppercase tracking-widest mb-2 ml-1">Contraseña</label>
+                    <input type="password" id="reg-password" placeholder="Mínimo 8 caracteres" required oninput="checkPasswordStrength()" class="input-field w-full px-5 py-3.5 rounded-2xl text-sm">
+
+                    <div class="mt-3 px-1">
+                        <div class="flex justify-between items-center mb-1.5">
+                            <span class="text-[10px] font-semibold text-gray-500 uppercase tracking-wider">Seguridad:</span>
+                            <span id="strength-text" class="text-[10px] font-bold text-red-400 uppercase tracking-wider">Corta</span>
+                        </div>
+                        <div class="strength-meter">
+                            <div id="strength-bar" class="strength-meter-fill"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-semibold text-gray-400 uppercase tracking-widest mb-2 ml-1">Confirmar Contraseña</label>
+                    <input type="password" id="reg-confirm" placeholder="Repite tu contraseña" required oninput="checkPasswordMatch()" class="input-field w-full px-5 py-3.5 rounded-2xl text-sm">
+                    <p id="match-text" class="text-xs text-red-400 font-medium ml-1 mt-2 hidden">Las contraseñas no coinciden</p>
+                </div>
+
+                <p id="register-feedback" class="hidden text-sm font-medium px-4 py-3 bg-red-500/10 border border-red-500/20 rounded-xl text-center mt-2"></p>
+
+                <button type="submit" id="btn-register" class="w-full bg-gradient-to-r from-purple-600 to-purple-500 hover:from-purple-500 hover:to-purple-400 text-white font-bold py-4 rounded-2xl text-sm mt-6 transition-all shadow-lg shadow-purple-500/25 hover:shadow-purple-500/40 hover:-translate-y-0.5 flex justify-center items-center gap-2">
+                    Crear Cuenta <i class="ph-bold ph-rocket-launch text-lg"></i>
+                </button>
+            </form>
+
+            <div class="mt-6 pt-6 border-t border-[#2A3B52] text-center">
+                <p class="text-gray-400 text-sm font-light">
+                    ¿Ya tienes una cuenta?
+                    <button onclick="switchModal('register-modal', 'login-modal')" class="text-white font-semibold hover:text-purple-400 transition-colors ml-1">Inicia Sesión</button>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPT INTACTO ORIGINAL -->
+    <script>
+        const DASHBOARD_URL = 'niveles.html';
+        const USERS_STORAGE_KEY = 'linguo_users';
+        const ACTIVE_USER_STORAGE_KEY = 'linguo_active_user';
+
+        function reveal() {
+            var reveals = document.querySelectorAll(".reveal");
+            for (var i = 0; i < reveals.length; i++) {
+                var windowHeight = window.innerHeight;
+                var elementTop = reveals[i].getBoundingClientRect().top;
+                var elementVisible = 150;
+                if (elementTop < windowHeight - elementVisible) {
+                    reveals[i].classList.add("active");
+                }
+            }
+        }
+        window.addEventListener("scroll", reveal);
+        reveal();
+
+        function toggleModal(modalId) {
+            const modal = document.getElementById(modalId);
+            const content = modal.querySelector('div');
+            if (modal.classList.contains('active')) {
+                content.style.transform = 'scale(0.95)';
+                modal.classList.remove('active');
+                setTimeout(() => modal.style.display = 'none', 400);
+                document.body.style.overflow = 'auto';
+            } else {
+                modal.style.display = 'flex';
+                setTimeout(() => {
+                    modal.classList.add('active');
+                    content.style.transform = 'scale(1)';
+                }, 10);
+                document.body.style.overflow = 'hidden';
+            }
+        }
+
+        function switchModal(closeId, openId) {
+            const closeM = document.getElementById(closeId);
+            const closeContent = closeM.querySelector('div');
+            closeContent.style.transform = 'scale(0.95)';
+            closeM.classList.remove('active');
+
+            setTimeout(() => {
+                closeM.style.display = 'none';
+                const openM = document.getElementById(openId);
+                const openContent = openM.querySelector('div');
+                openM.style.display = 'flex';
+                setTimeout(() => {
+                    openM.classList.add('active');
+                    openContent.style.transform = 'scale(1)';
+                }, 10);
+            }, 400);
+        }
+
+        function checkPasswordStrength() {
+            const val = document.getElementById('reg-password').value;
+            const bar = document.getElementById('strength-bar');
+            const text = document.getElementById('strength-text');
+            let strength = 0;
+
+            if (val.length >= 8) strength += 25;
+            if (val.match(/[A-Z]/)) strength += 25;
+            if (val.match(/[0-9]/)) strength += 25;
+            if (val.match(/[^a-zA-Z0-9]/)) strength += 25;
+
+            if (val.length === 0) {
+                bar.style.width = '0%';
+                text.innerText = 'Mín. 8 caracteres';
+                text.style.color = '#6b7280';
+                return;
+            }
+
+            bar.style.width = Math.max(10, strength) + '%';
+
+            if (val.length < 8) {
+                bar.style.backgroundColor = '#ef4444';
+                text.innerText = 'Corta';
+                text.style.color = '#ef4444';
+            } else if (strength <= 50) {
+                bar.style.backgroundColor = '#f59e0b';
+                text.innerText = 'Regular';
+                text.style.color = '#f59e0b';
+            } else if (strength <= 75) {
+                bar.style.backgroundColor = '#3b82f6';
+                text.innerText = 'Buena';
+                text.style.color = '#3b82f6';
+            } else {
+                bar.style.backgroundColor = '#10b981';
+                text.innerText = 'Excelente';
+                text.style.color = '#10b981';
+            }
+            checkPasswordMatch();
+        }
+
+        function checkPasswordMatch() {
+            const pass = document.getElementById('reg-password').value;
+            const confirm = document.getElementById('reg-confirm').value;
+            const matchText = document.getElementById('match-text');
+
+            if (confirm.length > 0) {
+                if (pass !== confirm) {
+                    matchText.classList.remove('hidden');
+                    document.getElementById('reg-confirm').style.borderColor = '#ef4444';
+                } else {
+                    matchText.classList.add('hidden');
+                    document.getElementById('reg-confirm').style.borderColor = 'rgba(255, 255, 255, 0.1)';
+                }
+            } else {
+                matchText.classList.add('hidden');
+                document.getElementById('reg-confirm').style.borderColor = 'rgba(255, 255, 255, 0.1)';
+            }
+        }
+
+        function readStorageJSON(key, fallbackValue) {
+            try {
+                const rawValue = localStorage.getItem(key);
+                return rawValue ? JSON.parse(rawValue) : fallbackValue;
+            } catch (error) {
+                return fallbackValue;
+            }
+        }
+
+        function writeStorageJSON(key, value) {
+            localStorage.setItem(key, JSON.stringify(value));
+        }
+
+        function normalizeEmail(email) {
+            return email.trim().toLowerCase();
+        }
+
+        function showFeedback(elementId, message, type) {
+            const element = document.getElementById(elementId);
+            if (!element) return;
+
+            element.innerHTML = `<i class="ph-fill ${type === 'success' ? 'ph-check-circle' : 'ph-warning-circle'} mr-1"></i> ${message}`;
+            element.classList.remove('hidden', 'text-red-400', 'text-emerald-400', 'bg-red-500/10', 'border-red-500/20', 'bg-emerald-500/10', 'border-emerald-500/20');
+            
+            if (type === 'success') {
+                element.classList.add('text-emerald-400', 'bg-emerald-500/10', 'border-emerald-500/20');
+            } else {
+                element.classList.add('text-red-400', 'bg-red-500/10', 'border-red-500/20');
+            }
+        }
+
+        function clearFeedback(elementId) {
+            const element = document.getElementById(elementId);
+            if (!element) return;
+
+            element.textContent = '';
+            element.classList.add('hidden');
+        }
+
+        function getRegisteredUsers() {
+            return readStorageJSON(USERS_STORAGE_KEY, []);
+        }
+
+        function saveRegisteredUsers(users) {
+            writeStorageJSON(USERS_STORAGE_KEY, users);
+        }
+
+        function saveActiveUser(user) {
+            writeStorageJSON(ACTIVE_USER_STORAGE_KEY, {
+                username: user.username,
+                email: user.email,
+                loggedInAt: Date.now()
+            });
+        }
+
+        function resetButtonState(button, defaultContent, baseColorClass, hoverColorClass) {
+            button.innerHTML = defaultContent;
+            button.disabled = false;
+            button.onclick = null;
+            button.classList.remove('opacity-80', 'bg-emerald-600', 'hover:bg-emerald-500', 'shadow-[0_4px_0_rgb(5,150,105)]', 'hover:shadow-[0_2px_0_rgb(5,150,105)]');
+            
+            button.classList.add(baseColorClass, hoverColorClass);
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            clearFeedback('login-feedback');
+
+            const email = normalizeEmail(document.getElementById('login-email').value);
+            const password = document.getElementById('login-password').value;
+            const users = getRegisteredUsers();
+            const user = users.find((item) => item.email === email);
+            const btn = e.target.querySelector('button[type="submit"]');
+
+            if (!user || user.password !== password) {
+                showFeedback('login-feedback', 'Correo o contraseña incorrectos.', 'error');
+                resetButtonState(btn, 'Ingresar <i class="ph-bold ph-arrow-right text-lg"></i>', 'from-blue-600', 'hover:from-blue-500');
+                return;
+            }
+
+            btn.innerHTML = `<i class="ph-bold ph-spinner animate-spin text-xl"></i>`;
+            btn.classList.add('opacity-80');
+            btn.disabled = true;
+
+            setTimeout(() => {
+                saveActiveUser(user);
+                btn.innerHTML = `Ir al Mapa <i class="ph-bold ph-arrow-square-out text-lg"></i>`;
+                btn.disabled = false;
+                btn.onclick = () => {
+                    window.location.href = DASHBOARD_URL;
+                };
+                btn.classList.remove('opacity-80', 'from-blue-600', 'hover:from-blue-500');
+                btn.classList.add('bg-emerald-600', 'hover:bg-emerald-500', 'shadow-lg');
+                showFeedback('login-feedback', 'Sesión iniciada.', 'success');
+
+                setTimeout(() => {
+                    window.location.href = DASHBOARD_URL;
+                }, 650);
+            }, 1800);
+        }
+
+        function handleRegister(e) {
+            e.preventDefault();
+            clearFeedback('register-feedback');
+
+            const username = document.getElementById('reg-username').value.trim();
+            const email = normalizeEmail(document.getElementById('reg-email').value);
+            const pass = document.getElementById('reg-password').value;
+            const confirm = document.getElementById('reg-confirm').value;
+            const btn = document.getElementById('btn-register');
+            const users = getRegisteredUsers();
+
+            // VALIDACIÓN ESTRICTA DE GMAIL
+            if (!email.endsWith('@gmail.com')) {
+                showFeedback('register-feedback', 'Por favor, utiliza un correo terminado en @gmail.com.', 'error');
+                resetButtonState(btn, 'Crear Cuenta <i class="ph-bold ph-rocket-launch text-lg"></i>', 'from-purple-600', 'hover:from-purple-500');
+                return;
+            }
+
+            if (pass.length < 8) {
+                showFeedback('register-feedback', 'La contraseña debe tener al menos 8 caracteres.', 'error');
+                resetButtonState(btn, 'Crear Cuenta <i class="ph-bold ph-rocket-launch text-lg"></i>', 'from-purple-600', 'hover:from-purple-500');
+                return;
+            }
+
+            if (pass !== confirm) {
+                showFeedback('register-feedback', 'Las contraseñas no coinciden.', 'error');
+                resetButtonState(btn, 'Crear Cuenta <i class="ph-bold ph-rocket-launch text-lg"></i>', 'from-purple-600', 'hover:from-purple-500');
+                return;
+            }
+
+            if (!username) {
+                showFeedback('register-feedback', 'Necesitamos un nombre de usuario.', 'error');
+                resetButtonState(btn, 'Crear Cuenta <i class="ph-bold ph-rocket-launch text-lg"></i>', 'from-purple-600', 'hover:from-purple-500');
+                return;
+            }
+
+            if (users.some((item) => item.email === email)) {
+                showFeedback('register-feedback', 'Este correo ya está registrado.', 'error');
+                resetButtonState(btn, 'Crear Cuenta <i class="ph-bold ph-rocket-launch text-lg"></i>', 'from-purple-600', 'hover:from-purple-500');
+                return;
+            }
+
+            btn.innerHTML = `<i class="ph-bold ph-spinner animate-spin text-xl"></i>`;
+            btn.classList.add('opacity-80');
+            btn.disabled = true;
+
+            setTimeout(() => {
+                const newUser = {
+                    username,
+                    email,
+                    password: pass,
+                    createdAt: Date.now()
+                };
+
+                users.push(newUser);
+                saveRegisteredUsers(users);
+                saveActiveUser(newUser);
+
+                btn.innerHTML = `<i class="ph-bold ph-sparkle text-xl"></i> Ir al Mapa`;
+                btn.disabled = false;
+                btn.onclick = () => {
+                    window.location.href = DASHBOARD_URL;
+                };
+                btn.classList.remove('opacity-80', 'from-purple-600', 'hover:from-purple-500');
+                btn.classList.add('bg-emerald-600', 'hover:bg-emerald-500');
+                showFeedback('register-feedback', 'Cuenta creada con éxito.', 'success');
+
+                setTimeout(() => {
+                    window.location.href = DASHBOARD_URL;
+                }, 650);
+            }, 1800);
+        }
+    </script>
+</body>
+</html>
